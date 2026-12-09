@@ -322,8 +322,86 @@
     animation: redact 0s .8s both;
   }
   @keyframes redact { from { visibility: hidden; } to { visibility: visible; } }
+
+  /* Control / The Board Astral Plane takeover */
+  #w[data-fx="board"] { letter-spacing: .04em; text-transform: uppercase; font-size: .82em; }
+  #w[data-fx="board"] span { animation: boardHum .16s steps(2) infinite; }
+  @keyframes boardHum { 50% { transform: translateY(-.015em); opacity: .88; } }
+
+  body.astral-cut { background: #000 !important; }
+  body.astral-cut main, body.astral-cut footer { opacity: 0 !important; }
+  body.astral-mode {
+    --bg: #edf0f0;
+    --fg: #0f1417;
+    --muted: #5a646a;
+    --line: #c4cccf;
+    --glow: rgba(255, 255, 255, .75);
+    color-scheme: light;
+    background: radial-gradient(70vmax 70vmax at 50% 60%, #f7f9f9, #eaefef 66%, #dfe6e7);
+  }
+  body.astral-mode .handle { display: none; }
+  body.astral-mode main {
+    justify-content: flex-end;
+    gap: 1.5rem;
+    padding-bottom: clamp(2.5rem, 6vh, 4.25rem);
+  }
+  body.astral-mode h1 {
+    white-space: normal;
+    height: auto;
+    max-width: min(94vw, 76rem);
+    font-size: clamp(1.55rem, 3.5vw, 3.5rem);
+    letter-spacing: -.015em;
+    line-height: 1.25;
+  }
+  body.astral-mode h1 .lead,
+  body.astral-mode h1 em { display: none; }
+  body.astral-mode .slot { display: block; height: auto; line-height: inherit; }
+  body.astral-mode #w {
+    display: block; padding: 0; font-family: inherit !important;
+    font-size: 1em !important; font-style: normal !important; font-weight: 300 !important;
+    text-transform: none; letter-spacing: .01em; line-height: 1.25;
+  }
+  .astral-pyramid {
+    position: fixed; top: 0; left: 50%; translate: -50% 0;
+    max-width: 94vw; z-index: 0; pointer-events: none;
+    will-change: transform;
+    animation: pyrBob 4.8s ease-in-out infinite;
+  }
+  @keyframes pyrBob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(34px); }
+  }
+  .board-stack { position: relative; display: inline-block; max-width: 100%; }
+  .board-line { position: relative; z-index: 2; color: #0f1417; font-weight: 300; }
+  .board-echo {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 1;
+    color: rgba(15, 20, 23, .18); font-weight: 300;
+    animation: echoTremble .18s steps(2) infinite;
+    user-select: none; pointer-events: none;
+  }
+  @keyframes echoTremble {
+    0%   { transform: translate(-2.5px, .5px); }
+    50%  { transform: translate(2.5px, -.5px); }
+  }
+  .board-stack .pair { display: inline-block; white-space: nowrap; margin-inline: .11em; }
+  .board-stack .chunk {
+    display: inline-block;
+    margin-inline: .11em;
+    opacity: 0;
+    transform: translateY(3px);
+    animation: chunkIn .14s ease-out forwards;
+  }
+  .board-stack .pair .chunk { margin-inline: 0; }
+  .board-stack .pair .chunk.brk:first-child { margin-right: .08em; }
+  .board-stack .pair .chunk.brk:last-child  { margin-left: .08em; }
+  .board-stack .chunk.brk { font-weight: 300; }
+  .board-line .chunk.brk { color: #5a646a; }
+  .board-stack .chunk.slashed { font-weight: 500; }
+  .board-line .chunk.slashed .sl { color: #5a646a; padding: 0; margin: 0; }
+  .board-echo .chunk.slashed .sl { padding: 0; margin: 0; }
+  @keyframes chunkIn { to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
-    #w, #w span, h1 em { animation: none !important; }
+    #w, #w span, h1 em, .astral-pyramid, .board-echo, .board-stack .chunk { animation: none !important; opacity: 1 !important; transform: none !important; }
     #w[data-fx="useful"] span { opacity: 1; }
   }
 
@@ -426,6 +504,7 @@
       { text: "REDACTED", fx: "redacted", font: "Space Mono", hold: 1.3 },
       { text: "explosive", font: "Bowlby One", hold: 1.2 },
       "corrupted",
+      { text: "anomalous", fx: "board", hold: 1.2 },
     ].map(w => typeof w === "string" ? { text: w } : w)
      .map(w => ({ fx: w.text, ...w }));
 
@@ -478,7 +557,7 @@
         return last = q.pop();
       };
     };
-    const nextWord = bag(WORDS.length, ["cursed", "corrupted"].map(t => WORDS.findIndex(w => w.text === t)));
+    const nextWord = bag(WORDS.length, ["cursed", "corrupted", "anomalous"].map(t => WORDS.findIndex(w => w.text === t)));
     const nextFont = bag(fontNames.length);
 
     const setFont = (node, name, rel = 1) => {
@@ -771,8 +850,183 @@
       }, 1500);
     };
 
+    // board (Control): single Board-style "I make ... things" line inside < ... >
+    // with one randomly chosen word expanded into 3 far-fetched synonyms, while the
+    // inverted black pyramid spans the full top viewport down to the text and links stay live
+    const BOARD_SYNONYMS = {
+      subject: [
+        "I/We/The Entity",
+        "I/This Vessel/Management",
+        "I/The Architect/The Board",
+      ],
+      verb: [
+        "make/fabricate/inflict",
+        "make/conjure/microwave",
+        "make/compile/birth",
+      ],
+      adj: [
+        "useful/paranormal/uninsured",
+        "small/impossible/confiscated",
+        "digital/sentient/unsupervised",
+        "neat/classified/forbidden",
+        "weird/astral/unlicensed",
+      ],
+      object: [
+        "things/artifacts/mistakes",
+        "things/anomalies/evidence",
+        "things/relics/contraband",
+        "things/objects/incidents",
+      ],
+    };
+    const BOARD_BASE_ADJ = ["useful", "weird", "small", "strange", "simple", "odd"];
+    const BOARD_SLOTS = ["subject", "verb", "adj", "object"];
+    const nextBoardSlot = bag(BOARD_SLOTS.length);
+    const pickBoardTokens = () => {
+      const slot = BOARD_SLOTS[nextBoardSlot()];
+      const trio = pick(BOARD_SYNONYMS[slot]);
+      const adj = pick(BOARD_BASE_ADJ);
+      if (slot === "subject") return [trio, "make", adj, "things"];
+      if (slot === "verb")    return ["I", trio, adj, "things"];
+      if (slot === "adj")     return ["I", "make", trio, "things"];
+      return ["I", "make", adj, trio];
+    };
+
+    const buildBoardTokens = (target, tokens) => {
+      target.replaceChildren();
+      const makeChunk = (node, idx) => {
+        node.classList.add("chunk");
+        node.style.animationDelay = (idx * 90) + "ms";
+        return node;
+      };
+      const makeWord = (tok, idx) => {
+        const wrap = document.createElement("span");
+        if (tok.includes("/")) {
+          wrap.className = "slashed";
+          tok.split("/").forEach((part, j) => {
+            if (j > 0) {
+              const sl = document.createElement("span");
+              sl.className = "sl";
+              sl.textContent = "/";
+              wrap.appendChild(sl);
+            }
+            wrap.appendChild(document.createTextNode(part));
+          });
+        } else {
+          wrap.textContent = tok;
+        }
+        return makeChunk(wrap, idx);
+      };
+
+      const open = document.createElement("span");
+      open.className = "brk";
+      open.textContent = "<";
+      const close = document.createElement("span");
+      close.className = "brk";
+      close.textContent = ">";
+
+      const head = document.createElement("span");
+      head.className = "pair";
+      head.append(makeChunk(open, 0), makeWord(tokens[0], 1));
+      target.appendChild(head);
+
+      for (let i = 1; i < tokens.length - 1; i++) {
+        target.appendChild(makeWord(tokens[i], i + 1));
+      }
+
+      const tail = document.createElement("span");
+      tail.className = "pair";
+      tail.append(makeWord(tokens[tokens.length - 1], tokens.length), makeChunk(close, tokens.length + 1));
+      target.appendChild(tail);
+
+      return (tokens.length + 2) * 90;
+    };
+
+    const boardTakeover = done => {
+      if (busy) return setTimeout(done, 2400);
+      busy = true;
+      setTimeout(() => {
+        document.body.classList.add("astral-cut");
+
+        const pyr = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        pyr.setAttribute("viewBox", "0 0 1000 660");
+        pyr.setAttribute("preserveAspectRatio", "xMidYMax slice");
+        pyr.setAttribute("class", "astral-pyramid");
+        pyr.setAttribute("aria-hidden", "true");
+        pyr.innerHTML =
+          '<defs>' +
+            '<linearGradient id="pyrFront" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#19333d"/>' +
+              '<stop offset="32%" stop-color="#32505b"/>' +
+              '<stop offset="68%" stop-color="#6e8288"/>' +
+              '<stop offset="93%" stop-color="#c4cbcd"/>' +
+              '<stop offset="100%" stop-color="#d7dddd"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="pyrLeft" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#4e636a"/>' +
+              '<stop offset="48%" stop-color="#7c8e93"/>' +
+              '<stop offset="90%" stop-color="#c9d0d2"/>' +
+              '<stop offset="100%" stop-color="#dce1e1"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="pyrRight" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#586d74"/>' +
+              '<stop offset="48%" stop-color="#87989c"/>' +
+              '<stop offset="90%" stop-color="#cfd5d7"/>' +
+              '<stop offset="100%" stop-color="#dfe4e4"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<polygon points="40,0 140,0 500,656" fill="url(#pyrLeft)"/>' +
+          '<polygon points="860,0 960,0 500,656" fill="url(#pyrRight)"/>' +
+          '<polygon points="140,0 860,0 500,656" fill="url(#pyrFront)"/>';
+
+        const h1 = document.querySelector("h1");
+        const sizePyramid = () => {
+          const top = h1.getBoundingClientRect().top;
+          const over = 44;
+          const h = Math.max(80, Math.round(top - 48)) + over;
+          pyr.style.top = -over + "px";
+          pyr.style.height = h + "px";
+          pyr.style.width = Math.round(h * (1000 / 660)) + "px";
+        };
+
+        setTimeout(() => {
+          document.body.classList.remove("astral-cut");
+          document.body.classList.add("astral-mode");
+
+          const stack = document.createElement("span");
+          stack.className = "board-stack";
+          const echo = document.createElement("span");
+          echo.className = "board-echo";
+          echo.setAttribute("aria-hidden", "true");
+          const line = document.createElement("span");
+          line.className = "board-line";
+          stack.append(echo, line);
+
+          const tokens = pickBoardTokens();
+          el.dataset.fx = "board-live";
+          el.replaceChildren(stack);
+          buildBoardTokens(echo, tokens);
+          const dur = buildBoardTokens(line, tokens);
+
+          document.body.appendChild(pyr);
+          sizePyramid();
+          addEventListener("resize", sizePyramid);
+
+          setTimeout(() => {
+            document.body.classList.add("astral-cut");
+            removeEventListener("resize", sizePyramid);
+            pyr.remove();
+            setTimeout(() => {
+              document.body.classList.remove("astral-mode", "astral-cut");
+              busy = false;
+              done();
+            }, 90);
+          }, dur + 4600);
+        }, 85);
+      }, 750);
+    };
+
     // the timed meltdown waits until these have each been shown (and finished)
-    const awaited = new Set(forced ? [] : ["cursed", "corrupted"]);
+    const awaited = new Set(forced ? [] : ["cursed", "corrupted", "anomalous"]);
     let current, meltdownDue = false;
 
     const next = () => {
@@ -802,6 +1056,7 @@
         el.classList.remove("glitch");
         settle();
         if (w.fx === "corrupted") return crash(() => show(garble(w.text), font, w.size, w.fx), next);
+        if (w.fx === "board") return boardTakeover(next);
         hold();
       }, 55);
     };
