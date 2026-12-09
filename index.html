@@ -328,8 +328,42 @@
   #w[data-fx="board"] span { animation: boardHum .16s steps(2) infinite; }
   @keyframes boardHum { 50% { transform: translateY(-.015em); opacity: .88; } }
 
-  body.astral-cut { background: #000 !important; }
-  body.astral-cut main, body.astral-cut footer { opacity: 0 !important; }
+  /* Control: real Polaris resonance video overlay + Astral Plane wash */
+  .polaris-vid {
+    position: fixed; inset: 0; width: 100%; height: 100%; z-index: 6;
+    pointer-events: none;
+    object-fit: cover;
+    mix-blend-mode: screen;
+    filter: contrast(1.3);
+    -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 38%, transparent 94%);
+    mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 38%, transparent 94%);
+    opacity: 0;
+    transform: scale(1.06);
+    will-change: opacity, transform;
+  }
+  .polaris-vid.active { animation: polVidOn .38s ease-out forwards; }
+  .polaris-vid.fade   { animation: polVidFade .48s ease-in forwards; }
+  @keyframes polVidOn {
+    from { opacity: 0; transform: scale(1.1); }
+    to   { opacity: 1; transform: scale(1.03); }
+  }
+  @keyframes polVidFade {
+    from { opacity: 1; transform: scale(1.03); }
+    to   { opacity: 0; transform: scale(1); }
+  }
+  .polaris-wash {
+    position: fixed; inset: 0; z-index: 7; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f3f6f6 52%, #edf0f0 100%);
+    opacity: 0;
+    will-change: opacity;
+  }
+  .polaris-wash.in   { animation: polWashIn .58s cubic-bezier(.45, 0, .2, 1) forwards; }
+  .polaris-wash.out  { animation: polWashOut .65s cubic-bezier(.16, 1, .3, 1) forwards; }
+  .polaris-wash.exit { animation: polWashExit .64s cubic-bezier(.4, 0, .2, 1) forwards; }
+  @keyframes polWashIn   { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes polWashOut  { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes polWashExit { 0% { opacity: 0; } 36% { opacity: 1; } 100% { opacity: 0; } }
+
   body.astral-mode {
     --bg: #edf0f0;
     --fg: #0f1417;
@@ -941,11 +975,47 @@
       return (tokens.length + 2) * 90;
     };
 
+    const makePolarisVideo = () => {
+      const v = document.createElement("video");
+      v.className = "polaris-vid";
+      v.muted = true;
+      v.playsInline = true;
+      v.loop = true;
+      v.preload = "auto";
+      v.setAttribute("aria-hidden", "true");
+      const s1 = document.createElement("source");
+      s1.src = "polaris.webm";
+      s1.type = "video/webm";
+      const s2 = document.createElement("source");
+      s2.src = "polaris.mp4";
+      s2.type = "video/mp4";
+      v.append(s1, s2);
+      return v;
+    };
+    const polarisVid = reduce ? null : makePolarisVideo();
+
+    const beginPolaris = () => {
+      document.querySelectorAll(".polaris-wash").forEach(n => n.remove());
+      const wash = overlay("polaris-wash");
+      if (polarisVid) {
+        polarisVid.className = "polaris-vid active";
+        polarisVid.currentTime = 0;
+        polarisVid.playbackRate = 1.1;
+        document.body.appendChild(polarisVid);
+        polarisVid.play().catch(() => {});
+      }
+      return { wash };
+    };
+
     const boardTakeover = done => {
       if (busy) return setTimeout(done, 2400);
       busy = true;
+      const { wash } = beginPolaris();
+
+      // Show Polaris while settled "I make ANOMALOUS things." is on screen, then wash to Astral Plane
       setTimeout(() => {
-        document.body.classList.add("astral-cut");
+        wash.className = "polaris-wash in";
+        if (polarisVid) polarisVid.className = "polaris-vid fade";
 
         const pyr = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         pyr.setAttribute("viewBox", "0 0 1000 660");
@@ -988,8 +1058,9 @@
           pyr.style.width = Math.round(h * (1000 / 660)) + "px";
         };
 
+        // Swap to Astral Plane + bobbing pyramid at peak white wash
         setTimeout(() => {
-          document.body.classList.remove("astral-cut");
+          if (polarisVid) { polarisVid.pause(); polarisVid.remove(); }
           document.body.classList.add("astral-mode");
 
           const stack = document.createElement("span");
@@ -1011,18 +1082,24 @@
           sizePyramid();
           addEventListener("resize", sizePyramid);
 
+          wash.className = "polaris-wash out";
+
+          // Clean exit back to dark ordinall.dev (no Polaris on exit, immediate next word under peak wash)
           setTimeout(() => {
-            document.body.classList.add("astral-cut");
-            removeEventListener("resize", sizePyramid);
-            pyr.remove();
+            wash.className = "polaris-wash exit";
             setTimeout(() => {
-              document.body.classList.remove("astral-mode", "astral-cut");
+              document.body.classList.remove("astral-mode");
+              removeEventListener("resize", sizePyramid);
+              pyr.remove();
+              el.replaceChildren();
+              delete el.dataset.fx;
               busy = false;
               done();
-            }, 90);
+              setTimeout(() => wash.remove(), 420);
+            }, 230);
           }, dur + 4600);
-        }, 85);
-      }, 750);
+        }, 580);
+      }, 1850);
     };
 
     // the timed meltdown waits until these have each been shown (and finished)
