@@ -557,7 +557,7 @@
         return last = q.pop();
       };
     };
-    const nextWord = bag(WORDS.length, ["cursed", "corrupted", "anomalous"].map(t => WORDS.findIndex(w => w.text === t)));
+    const nextWord = bag(WORDS.length, ["cursed", "corrupted"].map(t => WORDS.findIndex(w => w.text === t)));
     const nextFont = bag(fontNames.length);
 
     const setFont = (node, name, rel = 1) => {
@@ -1026,7 +1026,7 @@
     };
 
     // the timed meltdown waits until these have each been shown (and finished)
-    const awaited = new Set(forced ? [] : ["cursed", "corrupted", "anomalous"]);
+    const awaited = new Set(forced ? [] : ["cursed", "corrupted"]);
     let current, meltdownDue = false;
 
     const next = () => {
