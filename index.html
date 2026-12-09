@@ -77,7 +77,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='none' stroke='%23888' stroke-width='10'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: dark;
@@ -105,7 +105,7 @@
   }
   main {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; gap: 2.25rem;
+    text-align: center; gap: clamp(3.5rem, 6.5vh, 5.25rem);
   }
   .handle { color: var(--muted); letter-spacing: .08em; }
   h1 {
@@ -374,6 +374,7 @@
     background: radial-gradient(70vmax 70vmax at 50% 60%, #f7f9f9, #eaefef 66%, #dfe6e7);
   }
   body.astral-mode .handle { display: none; }
+  body.astral-mode nav { margin-top: 0; }
   body.astral-mode main {
     justify-content: flex-end;
     gap: 1.5rem;
@@ -434,8 +435,202 @@
   .board-line .chunk.slashed .sl { color: #5a646a; padding: 0; margin: 0; }
   .board-echo .chunk.slashed .sl { padding: 0; margin: 0; }
   @keyframes chunkIn { to { opacity: 1; transform: none; } }
+
+  /* Elden Ring / Dark Souls: crimson THINGS MADE banner */
+  .elden-banner {
+    position: fixed; inset: 0; z-index: 6; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    animation: eldenFade 3s ease-out forwards;
+  }
+  .elden-band {
+    width: 100%; padding: clamp(1.35rem, 3.8vh, 2.5rem) 1rem;
+    background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .92) 18%, #000 32%, #000 68%, rgba(0, 0, 0, .92) 82%, transparent);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .elden-text {
+    font-family: "Cinzel", Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 6.8vw, 5.25rem);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1;
+    color: #8f1b1b;
+    user-select: none;
+    will-change: transform, opacity;
+    animation: eldenGrow 3s linear forwards;
+  }
+  @keyframes eldenFade {
+    0%   { opacity: 0; }
+    30%  { opacity: 1; }
+    100% { opacity: 1; }
+  }
+  @keyframes eldenGrow {
+    0%   { transform: scale(.96); }
+    100% { transform: scale(1.1); }
+  }
+  .frenzied-layer {
+    position: fixed; inset: 0; z-index: 6; pointer-events: none; overflow: hidden;
+  }
+  .frenzied-bg {
+    position: absolute; inset: -4%;
+    background: url("frenzied.jpg") center / cover no-repeat;
+    opacity: .38;
+    mix-blend-mode: screen;
+    will-change: transform, opacity, filter;
+  }
+  .frenzied-rows {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    font-family: "Cinzel", Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    color: rgba(244, 190, 76, .78);
+    line-height: 1; white-space: nowrap; letter-spacing: .04em;
+    will-change: transform;
+  }
+  .frenzied-rows .row { flex: none; }
+
+  /* Portal: continuous blue/orange gravity loop */
+  .portal-stage {
+    position: fixed; z-index: 5; pointer-events: none;
+  }
+  .portal-tunnel {
+    position: absolute; left: 0; right: 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .portal-copy {
+    position: absolute; left: 50%; top: 50%;
+    white-space: nowrap; line-height: 1;
+    will-change: transform;
+  }
+  .portal-ring {
+    position: absolute;
+    transform: translate(-50%, -50%) scale(0);
+    border-radius: 50%;
+    transition: transform .22s cubic-bezier(.2, .9, .3, 1.15);
+  }
+  .portal-ring.open { transform: translate(-50%, -50%) scale(1); }
+  .portal-ring.horiz { left: 50%; width: 118%; height: 18px; }
+  .portal-ring.vert  { top: 50%; width: 18px; height: 122%; }
+  .portal-ring.blue {
+    background: radial-gradient(ellipse at center, #031524 42%, #008cff 76%, #7de4ff 100%);
+    box-shadow: 0 0 18px 4px rgba(0, 168, 255, .85), inset 0 0 10px #6ee2ff;
+    border: 2px solid #9ceeff;
+  }
+  .portal-ring.orange {
+    background: radial-gradient(ellipse at center, #240f02 42%, #ff7300 76%, #ffd275 100%);
+    box-shadow: 0 0 18px 4px rgba(255, 123, 0, .85), inset 0 0 10px #ffcf6e;
+    border: 2px solid #ffe09e;
+  }
+  .cake-graffiti {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    color: rgba(218, 222, 230, .38);
+    opacity: 0;
+    transition: opacity .45s ease;
+    user-select: none;
+  }
+  .cake-graffiti.show { opacity: 1; }
+  .cake-graffiti span {
+    position: absolute; white-space: nowrap;
+    letter-spacing: .02em;
+    line-height: 1.05;
+  }
+  .aperture-badge {
+    position: fixed; left: 50%; z-index: 2; pointer-events: none;
+    opacity: 0; transform: translate(-50%, -6px);
+    transition: opacity .4s ease, transform .4s ease;
+    user-select: none;
+  }
+  .aperture-badge.show { opacity: .78; transform: translate(-50%, 0); }
+  .aperture-badge img {
+    display: block;
+    height: clamp(44px, 6.8vw, 84px); width: auto;
+    max-width: 82vw; object-fit: contain;
+    filter: invert(1);
+  }
+
+  /* Balatro: actual Jimbo Joker card (zero layout shift, optically centered, mouse 3D tilt, click-to-trigger) */
+  #w .balatro-anchor {
+    display: inline-block; position: relative; vertical-align: baseline;
+    --card-h: clamp(132px, 21vh, 196px);
+    width: calc(var(--card-h) * 71 / 95);
+    height: 1.16em;
+    margin: 0 .1em;
+  }
+  #w .balatro-card {
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+    display: flex; align-items: center; justify-content: center;
+    width: calc(var(--card-h) * 71 / 95);
+    height: var(--card-h);
+    border-radius: 8px;
+    filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .55));
+    transform-style: preserve-3d;
+    transition: transform .12s ease-out;
+    will-change: transform;
+    cursor: pointer;
+    z-index: 3;
+  }
+  #w .balatro-card img {
+    display: block; width: 100%; height: 100%;
+    image-rendering: pixelated;
+    user-select: none; pointer-events: none;
+  }
+  @media (max-width: 900px) {
+    h1:has(.balatro-anchor) .slot { display: flex; align-items: center; justify-content: center; }
+    #w:has(.balatro-anchor) { display: inline-flex; align-items: center; justify-content: center; height: 100%; padding: 0; }
+    h1:has(.balatro-anchor) .lead { transform: translateY(-28px); }
+    h1:has(.balatro-anchor) em    { transform: translateY(28px); }
+    #w .balatro-anchor { --card-h: clamp(80px, 11vh, 94px); height: 100%; vertical-align: middle; margin: 0; }
+  }
+  .balatro-pop {
+    position: fixed; z-index: 7; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    transform: translate(-50%, -50%);
+    animation: balatroPopLife .85s ease-out forwards;
+  }
+  .balatro-pop .sq {
+    position: absolute;
+    width: clamp(36px, 4.2vw, 50px); height: clamp(36px, 4.2vw, 50px);
+    border-radius: 0;
+    background: #fe5f55;
+    animation: balatroSq .85s cubic-bezier(.16, .8, .3, 1) forwards;
+  }
+  .balatro-pop.chip .sq { background: #0093ff; }
+  .balatro-pop .txt {
+    position: relative; z-index: 2;
+    font-family: "VT323", "Silkscreen", monospace;
+    font-size: clamp(34px, 4.4vw, 52px);
+    font-weight: 400;
+    line-height: 1;
+    color: #fff;
+    white-space: nowrap;
+    text-shadow: 0 3px 0 rgba(0, 0, 0, .55);
+  }
+  .balatro-pop .txt i {
+    display: inline-block; font-style: normal;
+    opacity: 0; transform: scale(0) translateY(3px);
+    animation: balatroChar .18s cubic-bezier(.2, 1.35, .4, 1) forwards;
+  }
+  @keyframes balatroPopLife {
+    0%   { opacity: 1; }
+    72%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes balatroSq {
+    0%   { opacity: 0; transform: scale(.4) rotate(var(--r0, -18deg)); }
+    18%  { opacity: 1; transform: scale(.92) rotate(var(--r0, -18deg)); }
+    100% { opacity: 1; transform: scale(1.06) rotate(var(--r1, -24deg)); }
+  }
+  @keyframes balatroChar {
+    0%   { opacity: 0; transform: scale(0) translateY(4px); }
+    65%  { opacity: 1; transform: scale(1.18) translateY(-1px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
   @media (prefers-reduced-motion: reduce) {
-    #w, #w span, h1 em, .astral-pyramid, .board-echo, .board-stack .chunk { animation: none !important; opacity: 1 !important; transform: none !important; }
+    #w, #w span, h1 em, .astral-pyramid, .board-echo, .board-stack .chunk,
+    .elden-banner, .elden-text, .elden-glow, .balatro-card, .balatro-card::after { animation: none !important; opacity: 1 !important; transform: none !important; }
     #w[data-fx="useful"] span { opacity: 1; }
   }
 
@@ -523,6 +718,7 @@
       "Rye":                { size: .85 },
       "Bowlby One":         { size: .8 },
       "Fascinate":          { size: .9 },
+      "Cinzel":             { size: .92, weight: 500 },
     };
 
     const WORDS = [
@@ -539,6 +735,9 @@
       { text: "explosive", font: "Bowlby One", hold: 1.2 },
       "corrupted",
       { text: "anomalous", fx: "board", hold: 1.2 },
+      { text: "tarnished", fx: "elden", font: "Cinzel", size: .92, hold: 1.3 },
+      { text: "tested", fx: "portal", hold: 1.6 },
+      { text: "joker", fx: "balatro", font: "Silkscreen", size: .62, hold: 1.8 },
     ].map(w => typeof w === "string" ? { text: w } : w)
      .map(w => ({ fx: w.text, ...w }));
 
@@ -548,17 +747,18 @@
     const abc = "abcdefghijklmnopqrstuvwxyz";
     const rand = n => Math.floor(Math.random() * n);
 
+    const glyphSet = abc + abc.toUpperCase() + "0123456789+ ";
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = "https://fonts.googleapis.com/css2?" + fontNames.map(n => {
       const f = FONTS[n], axis = f.italic ? ":ital@1" : f.weight ? `:wght@${f.weight}` : "";
       return "family=" + n.replace(/ /g, "+") + axis;
-    }).join("&") + "&text=" + abc + abc.toUpperCase() + "&display=swap";
+    }).join("&") + "&text=" + encodeURIComponent(glyphSet) + "&display=swap";
     link.onload = () => {
       if (!document.fonts) return;
       fontNames.forEach(n => {
         const f = FONTS[n];
-        document.fonts.load(`${f.italic ? "italic " : ""}${f.weight || 400} 1em "${n}"`, abc + abc.toUpperCase()).catch(() => {});
+        document.fonts.load(`${f.italic ? "italic " : ""}${f.weight || 400} 1em "${n}"`, glyphSet).catch(() => {});
       });
     };
     document.head.appendChild(link);
@@ -1102,6 +1302,356 @@
       }, 1850);
     };
 
+    // elden (Dark Souls / Elden Ring): crimson THINGS MADE banner, then a brief ~1.1s
+    // meltdown-style glitch burst filling the screen with MAY CHAOS TAKE THE WORLD + frenzied.jpg
+    const frenziedImg = new Image();
+    frenziedImg.src = "frenzied.jpg";
+    const eldenTakeover = done => {
+      if (busy) return setTimeout(done, 2400);
+      busy = true;
+      setTimeout(() => {
+        const layer = overlay("elden-banner");
+        const band = document.createElement("div");
+        band.className = "elden-band";
+        const txt = document.createElement("span");
+        txt.className = "elden-text";
+        txt.textContent = "YOU DIED";
+        band.appendChild(txt);
+        layer.appendChild(band);
+
+        // Stage 2: brief glitchy Frenzied Flame madness burst (meltdown-style tiled text + flashing bg)
+        setTimeout(() => {
+          layer.remove();
+          const chaos = overlay("frenzied-layer");
+          const bg = document.createElement("div");
+          bg.className = "frenzied-bg";
+          const wall = document.createElement("div");
+          wall.className = "frenzied-rows";
+
+          const rowH = Math.max(18, Math.round(Math.min(innerHeight / 15, innerWidth / 16)));
+          const size = rowH * .78;
+          const phrase = "MAY CHAOS TAKE THE WORLD   ";
+          const base = phrase.repeat(Math.ceil((innerWidth + size * 14) / (size * .55 * phrase.length)) + 3);
+          const rows = Array.from({ length: Math.ceil(innerHeight / rowH) + 2 }, () => {
+            const r = document.createElement("div");
+            r.className = "row";
+            r.style.height = rowH + "px";
+            r.style.fontSize = size + "px";
+            r.textContent = base;
+            wall.appendChild(r);
+            return r;
+          });
+          chaos.append(bg, wall);
+
+          const main = document.querySelector("main");
+          const footer = document.querySelector("footer");
+          const jitter = () => (Math.random() * 2 - 1);
+          const junk = "█▓▒░_/|#=";
+          const corrupt = s => [...s].map(c => c !== " " && Math.random() < .05 ? junk[rand(junk.length)] : c).join("");
+
+          const frame = () => {
+            bg.style.opacity = (.28 + Math.random() * .14).toFixed(2);
+            bg.style.transform = `translate(${(jitter() * 5).toFixed(1)}px, ${(jitter() * 3).toFixed(1)}px) scale(1.04)`;
+            rows.forEach((r, idx) => {
+              const drift = ((idx % 2 ? 1 : -1) * 18) + jitter() * size * .65;
+              r.style.transform = `translateX(${drift.toFixed(1)}px)`;
+              r.style.opacity = Math.random() < .08 ? ".45" : "1";
+              r.style.color = Math.random() < .15 ? "#ffe9a3" : Math.random() < .25 ? "#f59e2d" : "";
+              r.textContent = Math.random() < .18 ? corrupt(base) : base;
+            });
+            wall.style.transform = Math.random() < .2 ? `translateY(${(jitter() * 6).toFixed(1)}px)` : "none";
+            wall.style.textShadow = "2px 0 rgba(255, 70, 0, .65), -2px 0 rgba(255, 215, 90, .55)";
+            main.style.translate = Math.random() < .3 ? `${(jitter() * 4).toFixed(1)}px 0` : "";
+            footer.style.translate = Math.random() < .2 ? `${(jitter() * 3).toFixed(1)}px 0` : "";
+          };
+
+          frame();
+          const iv = setInterval(frame, 95);
+          setTimeout(() => {
+            clearInterval(iv);
+            chaos.remove();
+            main.style.translate = footer.style.translate = "";
+            busy = false;
+            done();
+          }, 1300);
+        }, 2950);
+      }, 650);
+    };
+
+    // portal (Portal): blue & orange portals open along the free axis (vertical on desktop, horizontal on stacked mobile)
+    const apertureImg = new Image();
+    apertureImg.src = "aperture.png";
+    const portalEffect = done => {
+      if (busy) return setTimeout(done, 2400);
+      busy = true;
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      const h1 = document.querySelector("h1");
+      const h1R = h1.getBoundingClientRect();
+      const slotR = el.parentElement.getBoundingClientRect();
+      const handleR = document.querySelector(".handle").getBoundingClientRect();
+      const navR = document.querySelector("nav").getBoundingClientRect();
+      const sideways = innerWidth <= 900;
+
+      const stage = overlay("portal-stage");
+      const tunnel = document.createElement("div");
+      tunnel.className = "portal-tunnel";
+
+      let span;
+      if (sideways) {
+        span = Math.min(innerWidth - 36, Math.max(Math.round(r.width + 64), Math.round(innerWidth * .72)));
+        const stageH = Math.max(Math.round(r.height + 16), Math.round(slotR.height));
+        const cx = Math.round(innerWidth / 2);
+        const cy = Math.round(slotR.top + slotR.height / 2);
+        stage.style.left = Math.round(cx - span / 2) + "px";
+        stage.style.top = Math.round(cy - stageH / 2) + "px";
+        stage.style.width = span + "px";
+        stage.style.height = stageH + "px";
+        tunnel.style.left = "0px";
+        tunnel.style.top = "0px";
+        tunnel.style.width = span + "px";
+        tunnel.style.height = stageH + "px";
+      } else {
+        // Consistent vertical placement strictly between ordinall (.handle) and nav links
+        const cy = Math.round((h1R.top + h1R.bottom) / 2);
+        const safeHalf = Math.min(cy - handleR.bottom - 20, navR.top - cy - 20);
+        const halfSpan = Math.max(Math.round(h1R.height * .72), Math.min(Math.round(h1R.height * 1.15), Math.round(safeHalf)));
+        span = halfSpan * 2;
+        const stageW = Math.max(Math.round(r.width + 44), Math.round(h1R.height * 2.8));
+        const cx = Math.round(r.left + r.width / 2);
+        stage.style.left = Math.round(cx - stageW / 2) + "px";
+        stage.style.top = Math.round(cy - halfSpan) + "px";
+        stage.style.width = stageW + "px";
+        stage.style.height = span + "px";
+        tunnel.style.top = "0px";
+        tunnel.style.height = span + "px";
+      }
+
+      const makeCopy = () => {
+        const c = document.createElement("span");
+        c.className = "portal-copy";
+        c.textContent = el.textContent;
+        c.style.fontFamily = cs.fontFamily;
+        c.style.fontSize = cs.fontSize;
+        c.style.fontWeight = cs.fontWeight;
+        c.style.fontStyle = cs.fontStyle;
+        c.style.color = cs.color;
+        return c;
+      };
+      const c1 = makeCopy(), c2 = makeCopy();
+      tunnel.append(c1, c2);
+
+      const blue = document.createElement("div");
+      const orange = document.createElement("div");
+      if (sideways) {
+        blue.className = "portal-ring vert blue";
+        blue.style.left = "0px";
+        orange.className = "portal-ring vert orange";
+        orange.style.left = span + "px";
+      } else {
+        blue.className = "portal-ring horiz blue";
+        blue.style.top = "0px";
+        orange.className = "portal-ring horiz orange";
+        orange.style.top = span + "px";
+      }
+
+      stage.append(tunnel, blue, orange);
+      el.style.visibility = "hidden";
+
+      // Rattmann-style "the cake is a lie" scrawls across the chamber walls + Aperture Laboratories logo
+      const cake = overlay("cake-graffiti");
+      const scrawls = [
+        { t: "the cake is a lie", x: "6%",  y: "18%", s: "clamp(1.25rem, 2.5vw, 2.15rem)", r: -7, o: .95 },
+        { t: "the cake is a lie", x: "8%",  y: "24%", s: "clamp(.95rem, 1.7vw, 1.35rem)",  r: -4, o: .65 },
+        { t: "THE CAKE IS A LIE", x: "64%", y: "12%", s: "clamp(1.15rem, 2.3vw, 1.95rem)", r: 5,  o: .9 },
+        { t: "the cake is a lie", x: "74%", y: "21%", s: "clamp(.9rem, 1.6vw, 1.3rem)",    r: -3, o: .6 },
+        { t: "cake is a lie",     x: "3%",  y: "46%", s: "clamp(1rem, 1.9vw, 1.55rem)",    r: 8,  o: .55 },
+        { t: "the cake is a lie", x: "78%", y: "48%", s: "clamp(1.05rem, 2vw, 1.65rem)",   r: -6, o: .65 },
+        { t: "the cake is a lie", x: "9%",  y: "70%", s: "clamp(1.2rem, 2.4vw, 2rem)",     r: 4,  o: .85 },
+        { t: "the cake is a lie", x: "12%", y: "77%", s: "clamp(.95rem, 1.7vw, 1.4rem)",   r: 6,  o: .6 },
+        { t: "THE CAKE IS A LIE", x: "61%", y: "72%", s: "clamp(1.35rem, 2.8vw, 2.35rem)", r: -5, o: 1 },
+        { t: "the cake is a lie", x: "68%", y: "81%", s: "clamp(1rem, 1.8vw, 1.5rem)",     r: -2, o: .7 },
+        { t: "the cake is a lie", x: "40%", y: "86%", s: "clamp(.95rem, 1.7vw, 1.4rem)",   r: 2,  o: .5 },
+      ];
+      const cakeFonts = shuffle([
+        "Caveat", "Permanent Marker", "Creepster", "Space Mono", "VT323",
+        "Instrument Serif", "Major Mono Display", "Silkscreen", "UnifrakturMaguntia", "Rye", "Rubik Glitch",
+      ]);
+      scrawls.forEach((item, idx) => {
+        const sp = document.createElement("span");
+        const fn = cakeFonts[idx % cakeFonts.length];
+        const f = FONTS[fn];
+        sp.textContent = item.t;
+        sp.style.fontFamily = `"${fn}", cursive`;
+        if (f.italic) sp.style.fontStyle = "italic";
+        if (f.weight) sp.style.fontWeight = f.weight;
+        sp.style.left = item.x;
+        sp.style.top = item.y;
+        sp.style.fontSize = `calc(${item.s} * ${f.size})`;
+        sp.style.transform = `rotate(${item.r}deg)`;
+        sp.style.opacity = item.o;
+        cake.appendChild(sp);
+      });
+
+      const ap = overlay("aperture-badge");
+      const apImg = document.createElement("img");
+      apImg.src = "aperture.png";
+      apImg.alt = "Aperture Laboratories";
+      ap.appendChild(apImg);
+      ap.style.bottom = Math.round(innerHeight - handleR.top + 28) + "px";
+
+      const setPos = (offset, stretch) => {
+        const o2 = offset - span;
+        if (sideways) {
+          c1.style.transform = `translate(calc(-50% + ${offset.toFixed(1)}px), -50%) scaleX(${stretch.toFixed(3)})`;
+          c2.style.transform = `translate(calc(-50% + ${o2.toFixed(1)}px), -50%) scaleX(${stretch.toFixed(3)})`;
+        } else {
+          c1.style.transform = `translate(-50%, calc(-50% + ${offset.toFixed(1)}px)) scaleY(${stretch.toFixed(3)})`;
+          c2.style.transform = `translate(-50%, calc(-50% + ${o2.toFixed(1)}px)) scaleY(${stretch.toFixed(3)})`;
+        }
+      };
+      setPos(0, 1);
+
+      requestAnimationFrame(() => { blue.classList.add("open"); orange.classList.add("open"); cake.classList.add("show"); ap.classList.add("show"); });
+
+      let pos = 0, v = 0, raf;
+      const start = performance.now();
+      const FALL_MS = 2350, TOTAL_MS = 3050;
+      let lastT = start;
+      const step = now => {
+        const dt = Math.min(.04, (now - lastT) / 1000);
+        lastT = now;
+        const elapsed = now - start;
+        if (elapsed < 220) {
+          // portals opening
+        } else if (elapsed < FALL_MS) {
+          v = Math.min(span * 4.2, v + span * 5.0 * dt);
+          pos = (pos + v * dt) % span;
+        } else {
+          const rem = pos > span / 2 ? span - pos : -pos;
+          pos = (pos + rem * Math.min(1, dt * 11) + span) % span;
+          if (Math.abs(rem) < 1.2) pos = 0;
+          v *= .82;
+        }
+        const stretch = 1 + Math.min(.16, v / (span * 24));
+        setPos(pos, stretch);
+
+        if (elapsed < TOTAL_MS) {
+          raf = requestAnimationFrame(step);
+        } else {
+          blue.classList.remove("open");
+          orange.classList.remove("open");
+          cake.classList.remove("show");
+          ap.classList.remove("show");
+          setTimeout(() => {
+            cancelAnimationFrame(raf);
+            stage.remove();
+            cake.remove();
+            ap.remove();
+            el.style.visibility = "";
+            busy = false;
+            done();
+          }, 260);
+        }
+      };
+      raf = requestAnimationFrame(step);
+    };
+
+    // balatro (Balatro): actual Jimbo Joker card — zero layout shift, mouse-driven 3D tilt,
+    // click-only in-game jiggle + +4 Mult popup
+    const jokerImg = new Image();
+    jokerImg.src = "joker.png";
+    const balatroEffect = done => {
+      if (busy) return setTimeout(done, 2400);
+      busy = true;
+      const anchor = document.createElement("span");
+      anchor.className = "balatro-anchor";
+      const card = document.createElement("span");
+      card.className = "balatro-card";
+      const img = document.createElement("img");
+      img.src = "joker.png";
+      img.alt = "Joker";
+      card.appendChild(img);
+      anchor.appendChild(card);
+      el.replaceChildren(anchor);
+
+      let tiltReset, endTimer;
+      const pops = [];
+
+      const finish = () => {
+        clearTimeout(tiltReset);
+        clearTimeout(endTimer);
+        removeEventListener("pointermove", onMove);
+        removeEventListener("pointerleave", onLeave);
+        pops.forEach(p => p.remove());
+        busy = false;
+        done();
+      };
+      const armEnd = ms => { clearTimeout(endTimer); endTimer = setTimeout(finish, ms); };
+
+      const onMove = e => {
+        const r = card.getBoundingClientRect();
+        const nx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 1.4)));
+        const ny = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 1.4)));
+        card.style.transform = `perspective(550px) rotateY(${(nx * 20).toFixed(1)}deg) rotateX(${(-ny * 18).toFixed(1)}deg)`;
+        clearTimeout(tiltReset);
+        tiltReset = setTimeout(() => { card.style.transform = ""; }, 450);
+      };
+      const onLeave = () => { clearTimeout(tiltReset); card.style.transform = ""; };
+      addEventListener("pointermove", onMove, { passive: true });
+      addEventListener("pointerleave", onLeave);
+
+      let dir = -1;
+      card.addEventListener("click", e => {
+        e.stopPropagation();
+        dir *= -1;
+        // Authentic Balatro Joker trigger jiggle + bounce
+        img.animate([
+          { transform: "scale(1) rotate(0deg) translateY(0)" },
+          { transform: `scale(1.22, 1.16) rotate(${dir * 9}deg) translateY(-10px)`, offset: .26 },
+          { transform: `scale(.94, 1.04) rotate(${-dir * 5}deg) translateY(2px)`, offset: .55 },
+          { transform: `scale(1.04) rotate(${dir * 2}deg) translateY(-2px)`, offset: .78 },
+          { transform: "scale(1) rotate(0deg) translateY(0)" },
+        ], { duration: 420, easing: "cubic-bezier(.22, 1, .36, 1)" });
+
+        const cx = Math.round(innerWidth * (.14 + Math.random() * .72));
+        const cy = Math.round(innerHeight * (.14 + Math.random() * .7));
+
+        const isChip = Math.random() < .48;
+        const label = isChip
+          ? `+${pick([10, 15, 20, 25, 30, 50, 75, 100])}`
+          : `+${pick([4, 6, 8, 10, 12, 15, 20])} Mult`;
+        const tilt = (Math.random() < .5 ? -1 : 1) * (14 + rand(12));
+
+        // Balatro rotated blue (chip) or red (mult) square growing & fading behind crisp pixel text
+        const p = document.createElement("div");
+        p.className = "balatro-pop" + (isChip ? " chip" : "");
+        p.setAttribute("aria-hidden", "true");
+        p.style.setProperty("--r0", `${tilt}deg`);
+        p.style.setProperty("--r1", `${tilt + (tilt < 0 ? -6 : 6)}deg`);
+        const sq = document.createElement("div");
+        sq.className = "sq";
+        const txt = document.createElement("span");
+        txt.className = "txt";
+        [...label].forEach((ch, i) => {
+          const s = document.createElement("i");
+          s.textContent = ch === " " ? "\u00A0" : ch;
+          s.style.animationDelay = (i * 28) + "ms";
+          txt.appendChild(s);
+        });
+        p.append(sq, txt);
+        p.style.left = cx + "px";
+        p.style.top = cy + "px";
+        document.body.appendChild(p);
+        pops.push(p);
+        setTimeout(() => p.remove(), 900);
+
+        armEnd(2400);
+      });
+
+      armEnd(3000);
+    };
+
     // the timed meltdown waits until these have each been shown (and finished)
     const awaited = new Set(forced ? [] : ["cursed", "corrupted"]);
     let current, meltdownDue = false;
@@ -1134,6 +1684,9 @@
         settle();
         if (w.fx === "corrupted") return crash(() => show(garble(w.text), font, w.size, w.fx), next);
         if (w.fx === "board") return boardTakeover(next);
+        if (w.fx === "elden") return eldenTakeover(next);
+        if (w.fx === "portal") return portalEffect(next);
+        if (w.fx === "balatro") return balatroEffect(next);
         hold();
       }, 55);
     };
