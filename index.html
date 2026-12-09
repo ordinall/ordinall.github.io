@@ -628,9 +628,78 @@
     65%  { opacity: 1; transform: scale(1.18) translateY(-1px); }
     100% { opacity: 1; transform: scale(1) translateY(0); }
   }
+
+  /* Cyberpunk 2077: Relic Malfunction Detected */
+  .cp-scan {
+    position: fixed; inset: 0; z-index: 5; pointer-events: none;
+    background: repeating-linear-gradient(to bottom,
+      rgba(0, 240, 255, .04) 0px, rgba(0, 240, 255, .04) 1px,
+      transparent 1px, transparent 4px);
+    opacity: 0;
+    transition: opacity .25s ease;
+  }
+  .cp-scan.on { opacity: 1; }
+  .cp-hud {
+    position: fixed; top: clamp(1.25rem, 6vh, 3.5rem); left: 50%;
+    transform: translateX(-50%) scale(.96);
+    z-index: 7; pointer-events: none;
+    width: min(92vw, 31rem);
+    padding: .75rem 1.25rem .7rem;
+    background: linear-gradient(135deg, rgba(42, 6, 14, .9), rgba(18, 4, 8, .94));
+    border: 1px solid #ff2a4b;
+    box-shadow: 0 0 24px rgba(255, 42, 75, .32), inset 0 0 18px rgba(255, 42, 75, .14);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    font-family: "Space Mono", ui-monospace, monospace;
+    text-align: left;
+    opacity: 0;
+    transition: opacity .16s ease, transform .16s ease;
+    user-select: none;
+  }
+  .cp-hud.on { opacity: 1; transform: translateX(-50%) scale(1); }
+  .cp-hud-top {
+    display: flex; align-items: center; gap: .6rem;
+    color: #ff2a4b;
+    font-size: clamp(.78rem, 1.8vw, 1rem);
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-shadow: 0 0 10px rgba(255, 42, 75, .65);
+  }
+  .cp-hud-tri {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 1.25em; height: 1.25em;
+    background: #ff2a4b; color: #120408;
+    font-size: .85em; font-weight: 700;
+    clip-path: polygon(50% 6%, 100% 94%, 0 94%);
+    animation: cpBlink .55s steps(2) infinite;
+  }
+  .cp-hud-sub {
+    margin-top: .32rem;
+    font-size: clamp(.6rem, 1.2vw, .72rem);
+    letter-spacing: .1em;
+    color: rgba(0, 240, 255, .85);
+    display: flex; justify-content: space-between; gap: .75rem;
+  }
+  .cp-hud-bar {
+    margin-top: .5rem; height: 6px; width: 100%;
+    background: rgba(255, 42, 75, .18);
+    border: 1px solid rgba(255, 42, 75, .45);
+    overflow: hidden;
+  }
+  .cp-hud-bar i {
+    display: block; height: 100%; width: 68%;
+    background: repeating-linear-gradient(90deg, #ff2a4b 0 10px, #fcee0a 10px 12px, #ff2a4b 12px 14px);
+    box-shadow: 0 0 12px rgba(255, 42, 75, .85);
+    transition: width .12s steps(2);
+  }
+  body.cp-spasm main {
+    text-shadow: 4px 0 rgba(0, 240, 255, .85), -4px 0 rgba(255, 42, 75, .9);
+    filter: contrast(1.25) saturate(1.4);
+  }
+  @keyframes cpBlink { 50% { opacity: .25; } }
   @media (prefers-reduced-motion: reduce) {
     #w, #w span, h1 em, .astral-pyramid, .board-echo, .board-stack .chunk,
-    .elden-banner, .elden-text, .elden-glow, .balatro-card, .balatro-card::after { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .elden-banner, .elden-text, .elden-glow, .balatro-card, .balatro-card::after,
+    .cp-hud-tri { animation: none !important; opacity: 1 !important; transform: none !important; }
     #w[data-fx="useful"] span { opacity: 1; }
   }
 
@@ -738,6 +807,7 @@
       { text: "tarnished", fx: "elden", font: "Cinzel", size: .92, hold: 1.3 },
       { text: "tested", fx: "portal", hold: 1.6 },
       { text: "joker", fx: "balatro", font: "Silkscreen", size: .62, hold: 1.8 },
+      { text: "malfunctioning", fx: "cyberpunk", font: "Space Mono", size: .62, hold: 1.4 },
     ].map(w => typeof w === "string" ? { text: w } : w)
      .map(w => ({ fx: w.text, ...w }));
 
@@ -747,7 +817,7 @@
     const abc = "abcdefghijklmnopqrstuvwxyz";
     const rand = n => Math.floor(Math.random() * n);
 
-    const glyphSet = abc + abc.toUpperCase() + "0123456789+ ";
+    const glyphSet = abc + abc.toUpperCase() + "0123456789+!%/: ";
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = "https://fonts.googleapis.com/css2?" + fontNames.map(n => {
@@ -1652,6 +1722,65 @@
       armEnd(3000);
     };
 
+    // cyberpunk (Cyberpunk 2077): Cyberpsychosis Warning HUD with climbing progress bar + neural glitch spasms
+    const cyberpunkEffect = done => {
+      if (busy) return setTimeout(done, 2400);
+      busy = true;
+      const scan = overlay("cp-scan");
+      const hud = overlay("cp-hud");
+      hud.innerHTML =
+        '<div class="cp-hud-top"><span class="cp-hud-tri">!</span><span>CYBERPSYCHOSIS WARNING</span></div>' +
+        '<div class="cp-hud-sub"><span>RELIC MALFUNCTION // NEURAL LOAD</span><span class="cp-pct">72%</span></div>' +
+        '<div class="cp-hud-bar"><i></i></div>';
+      const pctEl = hud.querySelector(".cp-pct");
+      const barEl = hud.querySelector(".cp-hud-bar i");
+      const main = document.querySelector("main");
+
+      requestAnimationFrame(() => { scan.classList.add("on"); hud.classList.add("on"); });
+
+      let pct = 72;
+      barEl.style.width = pct + "%";
+      const prog = setInterval(() => {
+        pct = Math.min(99, pct + 1 + rand(3));
+        const jitterPct = Math.min(99, Math.max(68, pct + (Math.random() < .2 ? -rand(4) : 0)));
+        pctEl.textContent = jitterPct >= 97 ? `${jitterPct}% CRITICAL` : `${jitterPct}%`;
+        barEl.style.width = jitterPct + "%";
+      }, 150);
+
+      const spasm = at => setTimeout(() => {
+        document.body.classList.add("cp-spasm");
+        let n = 0;
+        const iv = setInterval(() => {
+          main.style.translate = `${((Math.random() * 2 - 1) * 9).toFixed(1)}px ${((Math.random() * 2 - 1) * 3).toFixed(1)}px`;
+          hud.style.filter = Math.random() < .35 ? "hue-rotate(160deg)" : "";
+          if (++n >= 6) {
+            clearInterval(iv);
+            document.body.classList.remove("cp-spasm");
+            main.style.translate = "";
+            hud.style.filter = "";
+          }
+        }, 42);
+      }, at);
+
+      spasm(220);
+      spasm(1220);
+      spasm(2340);
+
+      setTimeout(() => {
+        clearInterval(prog);
+        scan.classList.remove("on");
+        hud.classList.remove("on");
+        setTimeout(() => {
+          scan.remove();
+          hud.remove();
+          document.body.classList.remove("cp-spasm");
+          main.style.translate = "";
+          busy = false;
+          done();
+        }, 260);
+      }, 3500);
+    };
+
     // the timed meltdown waits until these have each been shown (and finished)
     const awaited = new Set(forced ? [] : ["cursed", "corrupted"]);
     let current, meltdownDue = false;
@@ -1687,6 +1816,7 @@
         if (w.fx === "elden") return eldenTakeover(next);
         if (w.fx === "portal") return portalEffect(next);
         if (w.fx === "balatro") return balatroEffect(next);
+        if (w.fx === "cyberpunk") return cyberpunkEffect(next);
         hold();
       }, 55);
     };
