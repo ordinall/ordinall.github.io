@@ -628,6 +628,60 @@
     65%  { opacity: 1; transform: scale(1.18) translateY(-1px); }
     100% { opacity: 1; transform: scale(1) translateY(0); }
   }
+  .balatro-bubble {
+    position: fixed; z-index: 7; pointer-events: none;
+    transform: translate(-50%, -100%);
+    background: #f6f4ec;
+    color: #222831;
+    border: 3px solid #2c323b;
+    border-radius: 10px;
+    padding: .42rem .85rem .48rem;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, .42);
+    font-family: "VT323", "Silkscreen", monospace;
+    font-size: clamp(20px, 2.5vw, 29px);
+    line-height: 1.1;
+    white-space: nowrap;
+    max-width: 90vw;
+    user-select: none;
+    opacity: 0;
+    animation: balatroBubbleIn .26s cubic-bezier(.2, 1.35, .4, 1) forwards;
+  }
+  .balatro-bubble::before,
+  .balatro-bubble::after {
+    content: ""; position: absolute; left: 50%; top: 100%;
+    transform: translateX(-50%);
+    width: 0; height: 0; border-style: solid;
+  }
+  .balatro-bubble::before {
+    border-width: 11px 9px 0 9px;
+    border-color: #2c323b transparent transparent transparent;
+  }
+  .balatro-bubble::after {
+    top: calc(100% - 3px);
+    border-width: 8px 6px 0 6px;
+    border-color: #f6f4ec transparent transparent transparent;
+  }
+  .balatro-bubble.out {
+    animation: balatroBubbleOut .22s ease-in forwards;
+  }
+  .balatro-bubble .bw {
+    display: inline-block;
+    opacity: 0;
+    transform: scale(0) translateY(5px);
+    animation: balatroWord .22s cubic-bezier(.2, 1.4, .4, 1) forwards;
+  }
+  @keyframes balatroBubbleIn {
+    0%   { opacity: 0; transform: translate(-50%, calc(-100% + 8px)) scale(.65); }
+    100% { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  }
+  @keyframes balatroBubbleOut {
+    to   { opacity: 0; transform: translate(-50%, calc(-100% + 6px)) scale(.82); }
+  }
+  @keyframes balatroWord {
+    0%   { opacity: 0; transform: scale(0) translateY(5px); }
+    65%  { opacity: 1; transform: scale(1.16) translateY(-1px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
 
   /* Cyberpunk 2077: Relic Malfunction Detected */
   .cp-scan {
@@ -699,7 +753,7 @@
   @media (prefers-reduced-motion: reduce) {
     #w, #w span, h1 em, .astral-pyramid, .board-echo, .board-stack .chunk,
     .elden-banner, .elden-text, .elden-glow, .balatro-card, .balatro-card::after,
-    .cp-hud-tri { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .balatro-bubble, .balatro-bubble .bw, .cp-hud-tri { animation: none !important; opacity: 1 !important; transform: none !important; }
     #w[data-fx="useful"] span { opacity: 1; }
   }
 
@@ -817,7 +871,7 @@
     const abc = "abcdefghijklmnopqrstuvwxyz";
     const rand = n => Math.floor(Math.random() * n);
 
-    const glyphSet = abc + abc.toUpperCase() + "0123456789+!%/: ";
+    const glyphSet = abc + abc.toUpperCase() + "0123456789+!%/:,. ";
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = "https://fonts.googleapis.com/css2?" + fontNames.map(n => {
@@ -1645,19 +1699,51 @@
       anchor.appendChild(card);
       el.replaceChildren(anchor);
 
-      let tiltReset, endTimer;
-      const pops = [];
+      let tiltReset, endTimer, bubble;
+      const pops = [], timers = [];
 
       const finish = () => {
         clearTimeout(tiltReset);
         clearTimeout(endTimer);
+        timers.forEach(clearTimeout);
         removeEventListener("pointermove", onMove);
         removeEventListener("pointerleave", onLeave);
+        if (bubble) bubble.remove();
         pops.forEach(p => p.remove());
         busy = false;
         done();
       };
       const armEnd = ms => { clearTimeout(endTimer); endTimer = setTimeout(finish, ms); };
+
+      timers.push(setTimeout(() => {
+        const r = card.getBoundingClientRect();
+        bubble = document.createElement("div");
+        bubble.className = "balatro-bubble";
+        bubble.setAttribute("aria-hidden", "true");
+        bubble.style.left = Math.round(r.left + r.width / 2) + "px";
+        bubble.style.top = Math.max(54, Math.round(r.top - 16)) + "px";
+
+        const words = "Wait... this is not my game".split(" ");
+        words.forEach((word, i) => {
+          if (i > 0) bubble.appendChild(document.createTextNode(" "));
+          const sp = document.createElement("span");
+          sp.className = "bw";
+          sp.textContent = word;
+          sp.style.animationDelay = (i * 175) + "ms";
+          bubble.appendChild(sp);
+
+          timers.push(setTimeout(() => {
+            const wDir = i % 2 ? 1 : -1;
+            img.animate([
+              { transform: "scale(1) rotate(0deg) translateY(0)" },
+              { transform: `scale(1.1, .94) rotate(${wDir * 6}deg) translateY(-5px)`, offset: .35 },
+              { transform: `scale(.97, 1.04) rotate(${-wDir * 2}deg) translateY(1px)`, offset: .72 },
+              { transform: "scale(1) rotate(0deg) translateY(0)" },
+            ], { duration: 170, easing: "cubic-bezier(.22, 1, .36, 1)" });
+          }, i * 175));
+        });
+        document.body.appendChild(bubble);
+      }, 320));
 
       const onMove = e => {
         const r = card.getBoundingClientRect();
@@ -1719,7 +1805,7 @@
         armEnd(2400);
       });
 
-      armEnd(3000);
+      armEnd(3900);
     };
 
     // cyberpunk (Cyberpunk 2077): Cyberpsychosis Warning HUD with climbing progress bar + neural glitch spasms
