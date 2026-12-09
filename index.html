@@ -1077,9 +1077,9 @@
       layer.id = "meltdown";
       layer.setAttribute("aria-hidden", "true");
 
-      const rowH = Math.max(22, Math.round(innerHeight / 16));
+      const rowH = Math.max(16, Math.round(Math.min(innerHeight / 16, innerWidth / 14)));
       const size = rowH * .82;
-      const line = word => `${word} `.repeat(Math.ceil(innerWidth / (size * .45 * (word.length + 1))) + 3);
+      const line = word => `${word} `.repeat(Math.ceil((innerWidth + size * 12) / (size * .45 * (word.length + 1))) + 3);
       const base = line("make");
       const rows = Array.from({ length: Math.ceil(innerHeight / rowH) + 2 }, () => {
         const r = document.createElement("div");
@@ -1110,7 +1110,7 @@
           t.style.height = h + "px";
           const clone = main.cloneNode(true);
           clone.querySelectorAll(".fade").forEach(n => n.classList.remove("fade"));
-          clone.style.cssText = `position:absolute;margin:0;left:${rect.left + jitter() * 80}px;top:${-y}px;width:${rect.width}px;height:${rect.height}px;transform:none`;
+          clone.style.cssText = `position:absolute;margin:0;left:${rect.left + jitter() * Math.min(80, innerWidth * .14)}px;top:${-y}px;width:${rect.width}px;height:${rect.height}px;transform:none`;
           t.appendChild(clone);
           const roll = Math.random();
           if (roll < .25) t.style.filter = "invert(1)";
