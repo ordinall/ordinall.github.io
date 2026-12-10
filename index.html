@@ -476,7 +476,7 @@
   }
   .frenzied-bg {
     position: absolute; inset: -4%;
-    background: url("frenzied.jpg") center / cover no-repeat;
+    background: url("frenzied.webp") center / cover no-repeat;
     opacity: .38;
     mix-blend-mode: screen;
     will-change: transform, opacity, filter;
@@ -858,7 +858,7 @@
     height: calc(var(--hk-b) * 0.58);
     aspect-ratio: 92 / 136;
     bottom: calc(var(--hk-b) * 0.08);
-    background: url("hk/knight-sleep.png") no-repeat 0% 0 / 300% 100%;
+    background: url("hk/knight-sleep.webp") no-repeat 0% 0 / 300% 100%;
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .65));
   }
 
@@ -881,7 +881,7 @@
     transform: translate(100%, -100%);
     opacity: 0;
     transition: transform .5s cubic-bezier(.16, 1, .3, 1), opacity .4s ease;
-    background: url("hk/saw.png") no-repeat 0% 0 / 300% 100%;
+    background: url("hk/saw.webp") no-repeat 0% 0 / 300% 100%;
     filter: drop-shadow(0 0 12px rgba(210, 228, 255, .22));
     animation: hkSawSpin .15s steps(1) infinite;
     user-select: none;
@@ -1570,10 +1570,8 @@
       }, 1850);
     };
 
-    // elden (Dark Souls / Elden Ring): crimson THINGS MADE banner, then a brief ~1.1s
-    // meltdown-style glitch burst filling the screen with MAY CHAOS TAKE THE WORLD + frenzied.jpg
-    const frenziedImg = new Image();
-    frenziedImg.src = "frenzied.jpg";
+    // elden (Dark Souls / Elden Ring): crimson YOU DIED banner, then a brief ~1.3s
+    // meltdown-style glitch burst filling the screen with MAY CHAOS TAKE THE WORLD + frenzied.webp
     const eldenTakeover = done => {
       if (busy) return setTimeout(done, 2400);
       busy = true;
@@ -1647,8 +1645,6 @@
     };
 
     // portal (Portal): blue & orange portals open along the free axis (vertical on desktop, horizontal on stacked mobile)
-    const apertureImg = new Image();
-    apertureImg.src = "aperture.png";
     const portalEffect = done => {
       if (busy) return setTimeout(done, 2400);
       busy = true;
@@ -1763,7 +1759,7 @@
 
       const ap = overlay("aperture-badge");
       const apImg = document.createElement("img");
-      apImg.src = "aperture.png";
+      apImg.src = "aperture.webp";
       apImg.alt = "Aperture Laboratories";
       ap.appendChild(apImg);
       ap.style.bottom = Math.round(innerHeight - handleR.top + 28) + "px";
@@ -1827,8 +1823,6 @@
 
     // balatro (Balatro): actual Jimbo Joker card — zero layout shift, mouse-driven 3D tilt,
     // click-only in-game jiggle + +4 Mult popup
-    const jokerImg = new Image();
-    jokerImg.src = "joker.png";
     const balatroEffect = done => {
       if (busy) return setTimeout(done, 2400);
       busy = true;
@@ -2014,13 +2008,10 @@
     // hollow (Hollow Knight): pixel-faithful Soul Vessel + Masks + Geo HUD, Knight sitting on bench at screen bottom,
     // title-screen floating motes, and menu hover pointers
     const hkMoteImg = new Image();
-    hkMoteImg.src = "hk/mote.png";
-    ["vessel.png", "mask-full.png", "geo.png", "knight-sleep.png", "bench.png", "pointer.png", "saw.png"].forEach(n => {
-      const im = new Image(); im.src = `hk/${n}`;
-    });
     const hollowEffect = done => {
       if (busy) return setTimeout(done, 2400);
       busy = true;
+      if (!hkMoteImg.src) hkMoteImg.src = "hk/mote.webp";
 
       document.body.classList.add("hk-mode");
       const vig = overlay("hk-vignette");
@@ -2060,26 +2051,26 @@
       hud.setAttribute("aria-hidden", "true");
       const vessel = document.createElement("img");
       vessel.className = "hk-vessel";
-      vessel.src = "hk/vessel.png";
+      vessel.src = "hk/vessel.webp";
       vessel.alt = "";
       const masksWrap = document.createElement("div");
       masksWrap.className = "hk-masks";
       for (let i = 0; i < 5; i++) {
         const m = document.createElement("div");
         m.className = "hk-mask";
-        m.innerHTML = '<img class="m-full" src="hk/mask-full.png" alt="">';
+        m.innerHTML = '<img class="m-full" src="hk/mask-full.webp" alt="">';
         masksWrap.appendChild(m);
       }
       const geo = document.createElement("div");
       geo.className = "hk-geo";
-      geo.innerHTML = '<img src="hk/geo.png" alt=""><span>665</span>';
+      geo.innerHTML = '<img src="hk/geo.webp" alt=""><span>665</span>';
       hud.append(vessel, masksWrap, geo);
       document.body.appendChild(hud);
 
       // Authentic Knight sitting & falling asleep on ornate bench flush on the bottom edge of the screen
       const rest = overlay("hk-rest");
       rest.innerHTML =
-        '<img class="hk-bench" src="hk/bench.png" alt="">' +
+        '<img class="hk-bench" src="hk/bench.webp" alt="">' +
         '<div class="hk-knight-sit"></div>';
       const knightEl = rest.querySelector(".hk-knight-sit");
 
@@ -2130,12 +2121,12 @@
       // Authentic Hollow Knight menu cursor pointers when hovering nav links
       const ptrL = document.createElement("img");
       ptrL.className = "hk-ptr l";
-      ptrL.src = "hk/pointer.png";
+      ptrL.src = "hk/pointer.webp";
       ptrL.alt = "";
       ptrL.setAttribute("aria-hidden", "true");
       const ptrR = document.createElement("img");
       ptrR.className = "hk-ptr r";
-      ptrR.src = "hk/pointer.png";
+      ptrR.src = "hk/pointer.webp";
       ptrR.alt = "";
       ptrR.setAttribute("aria-hidden", "true");
       document.body.append(ptrL, ptrR);
@@ -2238,6 +2229,14 @@
         }, 500);
       }, 4800);
     };
+
+    // Preload all easter-egg sprites at startup (~132 KB total)
+    hkMoteImg.src = "hk/mote.webp";
+    [
+      "frenzied.webp", "aperture.webp", "joker.png",
+      "hk/vessel.webp", "hk/mask-full.webp", "hk/geo.webp",
+      "hk/knight-sleep.webp", "hk/bench.webp", "hk/pointer.webp", "hk/saw.webp",
+    ].forEach(src => { const im = new Image(); im.src = src; });
 
     // the timed meltdown waits until these have each been shown (and finished)
     const awaited = new Set(forced ? [] : ["cursed", "corrupted"]);
