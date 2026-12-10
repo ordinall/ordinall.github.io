@@ -873,6 +873,44 @@
   .hk-ptr.l.on { opacity: .95; transform: translate(-100%, -50%) translateX(0); }
   .hk-ptr.r.on { opacity: .95; transform: translate(0, -50%) scaleX(-1) translateX(0); }
 
+  /* Hallownest wrought-iron streetlamp standing softly in the background behind the bench */
+  .hk-lamp {
+    --hk-lh: clamp(230px, 42vh, 395px);
+    position: fixed; bottom: 0; left: calc(50% - clamp(96px, 11vw, 152px));
+    z-index: 0; pointer-events: none;
+    height: var(--hk-lh);
+    width: calc(var(--hk-lh) * 206 / 310);
+    transform: translate(-50%, 8px);
+    opacity: 0;
+    transition: opacity .65s ease, transform .65s cubic-bezier(.16, 1, .3, 1);
+    user-select: none;
+  }
+  .hk-lamp.on { opacity: .68; transform: translate(-50%, 0); }
+  .hk-lamp img {
+    position: relative; z-index: 1;
+    width: 100%; height: 100%; display: block;
+    filter: drop-shadow(0 0 10px rgba(175, 210, 250, .14));
+  }
+  .hk-lamp::before,
+  .hk-lamp::after {
+    content: ""; position: absolute; z-index: 2; pointer-events: none;
+    width: calc(var(--hk-lh) * 0.72); height: calc(var(--hk-lh) * 0.72);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle,
+      rgba(235, 245, 255, .52) 0%,
+      rgba(175, 212, 252, .26) 22%,
+      rgba(125, 170, 230, .10) 48%,
+      transparent 72%);
+    animation: hkLampPulse 3.4s ease-in-out infinite alternate;
+  }
+  .hk-lamp::before { left: 16.2%; top: 36.2%; }
+  .hk-lamp::after  { left: 82.1%; top: 36.7%; animation-delay: -1.4s; }
+  @keyframes hkLampPulse {
+    from { opacity: .78; transform: translate(-50%, -50%) scale(.94); }
+    to   { opacity: 1;   transform: translate(-50%, -50%) scale(1.06); }
+  }
+
   /* White Palace buzzsaw peeking from top-right corner */
   .hk-saw {
     position: fixed; top: 0; right: 0; z-index: 4; pointer-events: none;
@@ -896,7 +934,8 @@
   @media (prefers-reduced-motion: reduce) {
     #w, #w span, h1 em, .astral-pyramid, .board-echo, .board-stack .chunk,
     .elden-banner, .elden-text, .elden-glow, .balatro-card, .balatro-card::after,
-    .balatro-bubble, .balatro-bubble .bw, .cp-hud-tri, .hk-hud, .hk-saw { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .balatro-bubble, .balatro-bubble .bw, .cp-hud-tri, .hk-hud, .hk-saw,
+    .hk-lamp::before, .hk-lamp::after { animation: none !important; opacity: 1 !important; transform: none !important; }
     #w[data-fx="useful"] span { opacity: 1; }
   }
 
@@ -2067,6 +2106,10 @@
       hud.append(vessel, masksWrap, geo);
       document.body.appendChild(hud);
 
+      // Hallownest wrought-iron streetlamp in the background beside the bench
+      const lamp = overlay("hk-lamp");
+      lamp.innerHTML = '<img src="hk/lamp.webp" alt="">';
+
       // Authentic Knight sitting & falling asleep on ornate bench flush on the bottom edge of the screen
       const rest = overlay("hk-rest");
       rest.innerHTML =
@@ -2190,6 +2233,7 @@
       requestAnimationFrame(() => {
         vig.classList.add("on");
         canvas.classList.add("on");
+        lamp.classList.add("on");
         hud.classList.add("on");
         rest.classList.add("on");
         saw.classList.add("on");
@@ -2212,6 +2256,7 @@
         document.body.classList.remove("hk-mode");
         vig.classList.remove("on");
         canvas.classList.remove("on");
+        lamp.classList.remove("on");
         hud.classList.remove("on");
         rest.classList.remove("on");
         saw.classList.remove("on");
@@ -2219,6 +2264,7 @@
           cancelAnimationFrame(raf);
           vig.remove();
           canvas.remove();
+          lamp.remove();
           hud.remove();
           rest.remove();
           saw.remove();
@@ -2230,12 +2276,12 @@
       }, 4800);
     };
 
-    // Preload all easter-egg sprites at startup (~132 KB total)
+    // Preload all easter-egg sprites at startup (~145 KB total)
     hkMoteImg.src = "hk/mote.webp";
     [
       "frenzied.webp", "aperture.webp", "joker.png",
       "hk/vessel.webp", "hk/mask-full.webp", "hk/geo.webp",
-      "hk/knight-sleep.webp", "hk/bench.webp", "hk/pointer.webp", "hk/saw.webp",
+      "hk/knight-sleep.webp", "hk/bench.webp", "hk/lamp.webp", "hk/pointer.webp", "hk/saw.webp",
     ].forEach(src => { const im = new Image(); im.src = src; });
 
     // the timed meltdown waits until these have each been shown (and finished)
